@@ -1,0 +1,1 @@
+references/ contains agent and skill specs copied unmodified from https://github.com/TauricResearch/TradingAgents (commit 1441337941cfca71085719daa1997cb3a4335694), licensed under the Apache License 2.0 (see references/LICENSE-TradingAgents). SKILL.md and scripts/quant.py are new work adapting them for Claude.
