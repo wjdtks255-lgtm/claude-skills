@@ -19,6 +19,7 @@ python3 <skill-dir>/scripts/signals.py signals.csv --interval 1h [--be-after-tp1
 - Gate.io needs host `api.gateio.ws`; if blocked, ask for it once, or use `--candles DIR` with CSVs (`ts|time,open,high,low,close`) the user provides.
 
 ## 3. Report (Korean, short)
+- If the source already records its own results (a bot's trade log), compare per trade and explain every mismatch (exits the scorer doesn't model, fills it assumed) before trusting either.
 - Headline: closed trades, win rate, total R, avg R, profit factor, max drawdown in R, TP1 hit rate, not-filled count. State the rules line the script prints.
 - Best/worst symbols (BY SYMBOL), and the 3 worst trades.
 - What the numbers do and don't show: sample size (< 30 closed trades = weak evidence), period covered, survivorship (deleted signals the channel no longer shows), stop-first assumption on ambiguous candles, fees/slippage, leverage only scales %.

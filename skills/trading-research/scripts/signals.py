@@ -15,8 +15,9 @@ SIGNALS.csv columns (header required; extra columns ignored):
   leverage  optional, default 1 (only scales the % result)
 
 Rules (conservative, stated in the report):
-  - Limit entry fills when a candle's range touches it before --expiry-h,
-    otherwise the signal is "not filled". Market entry = open of the first
+  - Limit entry fills when price trades at or through it (long: low <= entry,
+    short: high >= entry) before --expiry-h, otherwise "not filled". Scored
+    at the signal's entry price. Market entry = open of the first
     candle at/after the signal time.
   - If stop and a target fall inside the same candle, the stop counts first.
   - --be-after-tp1 moves the stop to entry once TP1 is hit.
@@ -151,7 +152,9 @@ def simulate(sig, candles, a):
         entry = sig["entry"]
         limit = t0 + a.expiry_h * 3600
         while i < len(cs) and cs[i][0] <= limit:
-            if cs[i][3] <= entry <= cs[i][2]:
+            # a long limit fills once price trades at or below it (a short: at
+            # or above), including a gap through it; scored at the signal price
+            if (cs[i][3] <= entry) if sgn > 0 else (cs[i][2] >= entry):
                 break
             i += 1
         else:
@@ -313,7 +316,14 @@ def main():
         print(f"... {len(rows) - 60} more (use --out FILE)")
     print("\nSUMMARY " + json.dumps(summary, ensure_ascii=False))
     if len(by) > 1:
-        print("BY SYMBOL " + ", ".join(f"{k}: {v[0]} trades, {v[1]} wins, {v[2]:+.2f}R" for k, v in sorted(by.items(), key=lambda x: -x[1][2])))
+        srt = sorted(by.items(), key=lambda x: -x[1][2])
+        f = lambda xs: ", ".join(f"{k} {v[0]}T {v[1]}W {v[2]:+.2f}R" for k, v in xs)
+        print("BEST " + f(srt[:5]) + ("\nWORST " + f(srt[-5:][::-1]) if len(srt) > 5 else ""))
+        sides = {}
+        for s, r in rows:
+            if r["R"] is not None and r["status"] != "open":
+                b = sides.setdefault(s["side"], [0, 0, 0.0]); b[0] += 1; b[1] += r["R"] > 0; b[2] += r["R"]
+        print("BY SIDE " + f(sorted(sides.items())))
 
 
 if __name__ == "__main__":
