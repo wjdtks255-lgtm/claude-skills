@@ -8,6 +8,7 @@ My Claude skills, kept in one place so every surface gets the same version.
 | [`trading-research`](skills/trading-research/SKILL.md) | Stocks (KR/US), crypto and trading research, adapted from [TradingAgents](https://github.com/TauricResearch/TradingAgents) (Apache-2.0, see [NOTICE](skills/trading-research/NOTICE)). `scripts/prices.py` downloads daily bars (Naver, Upbit, Yahoo); `scripts/quant.py` computes indicators and risk numbers. Research only, never places trades. |
 | [`coding`](skills/coding/SKILL.md) | Coding workflow: small plans, surgical changes, verify by running, git hygiene, review checklist. |
 | [`game-dev`](skills/game-dev/SKILL.md) | Playable web games. `templates/game-template.html` is a working single-file game skeleton (fixed-timestep loop, touch + keys, scenes, juice, audio, save); `scripts/playtest.js` plays it headless, fails on errors and saves screenshots. |
+| [`web-deploy`](skills/web-deploy/SKILL.md) | Deploy to Vercel or Cloudflare Pages (git-connected or CLI), keep secrets out of the bundle, then `scripts/smoke.js` checks the live site on desktop and phone. |
 | [`skill-curator`](skills/skill-curator/SKILL.md) | Keeps the set lean and learning: notes corrections and repeated work, and runs a weekly review that proposes changes as a pull request. Cap of 8 skills. |
 
 `claude/CLAUDE.md` holds the always-on rules; `install.sh` writes them into `~/.claude/CLAUDE.md` inside a managed block (your own lines there are kept).

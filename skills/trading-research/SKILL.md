@@ -1,6 +1,6 @@
 ---
 name: trading-research
-description: "Stocks (KR/US), crypto and trading research: prices, technicals, DCF, earnings, risk, portfolio, ratings with sources. Research only, never trades. 주식/코인/트레이딩/차트 분석."
+description: "Stocks (KR/US), crypto and trading research: prices, technicals, DCF, earnings, risk, portfolio, signal scoring, with sources. Research only, never trades. 주식/코인/트레이딩/시그널 검증."
 ---
 
 # Trading Research (adapted from TauricResearch/TradingAgents, Apache-2.0)
@@ -21,6 +21,7 @@ Research and answer; never place orders or touch exchange/broker accounts. The u
 | Compare performance of several tickers | `performance-comparison.md` |
 | Sector / market today / macro | `sector-review.md`, `market-brief.md`, `macro-outlook.md` |
 | Portfolio / position risk / test a thesis | `portfolio-review.md`, `risk-assessment.md`, `thesis-review.md` |
+| Did these trading signals work? 시그널 검증·승률·채점 (a channel, a bot, a CSV) | `references/signals.md` (one level up, not in `skills/`) |
 
 Specialist roles (`references/agents/equity|macro|quant|risk.md`): for a full analysis, run them as parallel subagents when the tool allows (each gets: instrument, question, as-of date; returns findings with sources), else work through them in sequence. Skip a role with nothing to read (equity research for an index or a coin) and say why.
 
