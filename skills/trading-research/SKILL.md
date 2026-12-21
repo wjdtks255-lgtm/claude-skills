@@ -1,6 +1,6 @@
 ---
 name: trading-research
-description: "Sourced research on stocks (KR/US), crypto, macro: company analysis, earnings, DCF, technicals, risk, portfolio review, ratings. Adapted from TradingAgents. Research only, never places trades."
+description: "Stocks (KR/US), crypto and trading research: prices, technicals, DCF, earnings, risk, portfolio, ratings with sources. Research only, never trades. 주식/코인/트레이딩/차트 분석."
 ---
 
 # Trading Research (adapted from TauricResearch/TradingAgents, Apache-2.0)

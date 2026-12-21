@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Game</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e0f13; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ===== Template: fixed-timestep loop, scenes, input, juice, audio, save =====
+// Replace the PLAY scene's update/draw with your game. Keep tuning in TUNE.
+'use strict';
+const TUNE = {
+  playerSpeed: 420,      // px/s
+  spawnEvery: 0.9,       // s between hazards at start
+  spawnMin: 0.25,        // fastest spawn interval
+  hazardSpeed: [180, 320],
+  rampPerSec: 0.012,     // difficulty ramp
+  shake: 10, hitStop: 0.08,
+};
+const SAVE_KEY = 'game-template:v1';
+
+// ---------- canvas & resize (DPR aware) ----------
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+}
+addEventListener('resize', resize); resize();
+
+// ---------- seeded RNG ----------
+let seed = Date.now() % 2147483647;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const rr = (a, b) => a + (b - a) * rnd();
+
+// ---------- input: keyboard + pointer/touch ----------
+const keys = new Set(), pressed = new Set();
+addEventListener('keydown', e => {
+  if (!keys.has(e.code)) pressed.add(e.code);
+  keys.add(e.code);
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+const pointer = { down: false, x: 0, y: 0, tapped: false };
+cv.addEventListener('pointerdown', e => { pointer.down = true; pointer.tapped = true; pointer.x = e.clientX; pointer.y = e.clientY; audio.unlock(); });
+cv.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
+addEventListener('pointerup', () => pointer.down = false);
+const action = () => pressed.has('Space') || pressed.has('Enter') || pointer.tapped;
+const axisX = () => (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0);
+
+// ---------- audio: tiny WebAudio beeps ----------
+const audio = {
+  ac: null,
+  unlock() { if (!this.ac) try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} },
+  beep(freq = 440, dur = 0.08, type = 'square', vol = 0.06) {
+    if (!this.ac) return;
+    const o = this.ac.createOscillator(), g = this.ac.createGain(), t = this.ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.5), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + dur);
+  },
+};
+addEventListener('keydown', () => audio.unlock(), { once: true });
+
+// ---------- save ----------
+const save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || { best: 0 }; } catch (e) { return { best: 0 }; } })();
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+// ---------- juice: particles, shake, hit-stop, popups ----------
+const parts = [];
+function burst(x, y, color, n = 16, spd = 260) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2, s = rr(0.3, 1) * spd;
+    parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rr(0.3, 0.7), max: 0.7, color });
+  }
+}
+let shakeT = 0, stopT = 0;
+const shake = (t = 0.25) => shakeT = Math.max(shakeT, t);
+function updateParts(dt) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life -= dt;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92;
+  }
+}
+function drawParts() {
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }
+  ctx.globalAlpha = 1;
+}
+
+// ---------- helpers ----------
+const aabb = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+function text(s, x, y, size = 24, color = '#fff', align = 'center') {
+  ctx.font = `700 ${size}px system-ui, sans-serif`; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y);
+}
+
+// ---------- scenes ----------
+let scene;
+const TITLE = {
+  enter() {},
+  update() { if (action()) go(PLAY); },
+  draw() {
+    text('GAME TITLE', W / 2, H * 0.4, 48, '#ffd23f');
+    text('Space / 탭으로 시작', W / 2, H * 0.4 + 50, 20, '#aab');
+    text(`BEST ${save.best}`, W / 2, H * 0.4 + 90, 18, '#778');
+  },
+};
+const PLAY = {
+  enter() {
+    this.p = { x: W / 2 - 18, y: H - 90, w: 36, h: 36 };
+    this.hz = []; this.t = 0; this.spawn = 0; this.score = 0;
+  },
+  update(dt) {
+    const p = this.p; this.t += dt;
+    let dx = axisX();
+    if (pointer.down) dx = Math.sign(pointer.x - (p.x + p.w / 2)) * Math.min(1, Math.abs(pointer.x - (p.x + p.w / 2)) / 40);
+    p.x = Math.max(0, Math.min(W - p.w, p.x + dx * TUNE.playerSpeed * dt));
+    p.y = H - 90;
+    const diff = 1 + this.t * TUNE.rampPerSec * 10;
+    this.spawn -= dt;
+    if (this.spawn <= 0) {
+      this.spawn = Math.max(TUNE.spawnMin, TUNE.spawnEvery / diff);
+      const s = rr(20, 60);
+      this.hz.push({ x: rr(0, W - s), y: -s, w: s, h: s, v: rr(...TUNE.hazardSpeed) * Math.sqrt(diff) });
+    }
+    for (let i = this.hz.length - 1; i >= 0; i--) {
+      const h = this.hz[i]; h.y += h.v * dt;
+      if (h.y > H) { this.hz.splice(i, 1); this.score++; audio.beep(880, 0.04, 'triangle', 0.03); continue; }
+      if (aabb(p, h)) {
+        burst(p.x + p.w / 2, p.y + p.h / 2, '#ff4d6d', 40, 420); shake(0.4); stopT = TUNE.hitStop;
+        audio.beep(120, 0.3, 'sawtooth', 0.08);
+        if (this.score > save.best) { save.best = this.score; persist(); }
+        go(OVER, this.score); return;
+      }
+    }
+  },
+  draw() {
+    const p = this.p;
+    ctx.fillStyle = '#ff4d6d'; for (const h of this.hz) ctx.fillRect(h.x, h.y, h.w, h.h);
+    ctx.fillStyle = '#3ddc97'; ctx.fillRect(p.x, p.y, p.w, p.h);
+    text(String(this.score), 20, 40, 28, '#fff', 'left');
+  },
+};
+const OVER = {
+  enter(score) { this.score = score; this.wait = 0.4; },
+  update(dt) { this.wait -= dt; if (this.wait <= 0 && action()) go(PLAY); },
+  draw() {
+    text('GAME OVER', W / 2, H * 0.4, 44, '#ff4d6d');
+    text(`SCORE ${this.score}   BEST ${save.best}`, W / 2, H * 0.4 + 46, 20, '#fff');
+    text('Space / 탭으로 다시', W / 2, H * 0.4 + 84, 18, '#aab');
+  },
+};
+function go(s, arg) { scene = s; s.enter(arg); }
+go(TITLE);
+
+// ---------- main loop: fixed timestep 1/60, dt clamped ----------
+const STEP = 1 / 60; let acc = 0, last = performance.now(), paused = false;
+addEventListener('blur', () => paused = true);
+addEventListener('focus', () => { paused = false; last = performance.now(); });
+function frame(now) {
+  let dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) {
+    acc += dt;
+    while (acc >= STEP) {
+      acc -= STEP;
+      if (stopT > 0) { stopT -= STEP; continue; }   // hit-stop
+      scene.update(STEP); updateParts(STEP);
+      shakeT = Math.max(0, shakeT - STEP);
+      pressed.clear(); pointer.tapped = false;
+    }
+  }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#0e0f13'; ctx.fillRect(0, 0, W, H);
+  if (shakeT > 0) { const m = TUNE.shake * shakeT / 0.4; ctx.translate(rr(-m, m), rr(-m, m)); }
+  scene.draw(); drawParts();
+  if (paused) text('PAUSED', W / 2, H / 2, 32, '#fff');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
