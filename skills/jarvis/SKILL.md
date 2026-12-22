@@ -38,7 +38,7 @@ Daily check, plus: a week summary (incidents, PRs merged or waiting, workflow fa
 ## When the user talks to you ("자비스", "상태", "운영 점검")
 Run the daily check now and answer from it. For a new standing job ("매일 X 해줘"), propose the schedule and the tier of each step, then create the scheduled task once the user agrees.
 
-## Report format (Korean, push notification sized)
+## Report format (Korean only, push notification sized)
 ```
 🤖 자비스 MM/DD: 정상 | ⚠️ N건
 - 문제: … (원인 한 줄)
