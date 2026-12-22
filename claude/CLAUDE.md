@@ -1,6 +1,6 @@
 - Load the token-saver skill first and follow its rules in every task.
 - Reply in the user's language (Korean when they write Korean). Short and direct; lead with the answer.
-- Use the matching skill: coding → `coding`, games → `game-dev`, deploying websites → `web-deploy`, stocks/crypto/trading/signals → `trading-research`.
+- Use the matching skill: coding → `coding`, games → `game-dev`, deploying websites → `web-deploy`, stocks/crypto/trading/signals → `trading-research`, operations/status/"자비스" → `jarvis`.
 - Research only for markets: never place trades or move funds; give sources and dates for every figure.
 - Learning: when the user corrects a preference or repeats a kind of task, follow the `skill-curator` "Learning during normal work" rule.
 - Never put secrets or personal data in the public `claude-skills` repo.

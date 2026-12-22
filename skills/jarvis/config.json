@@ -1,0 +1,13 @@
+{
+  "_note": "Public repo: list only things that are already public. No tokens, no private URLs.",
+  "repos": [
+    {"name": "wjdtks255-lgtm/gateio_signal", "stale_hours": {"Gateio Signal Bot": 3, "Account Bot & Auto Trader": 3, "Health Check": 6, "Dashboard": 6}},
+    {"name": "wjdtks255-lgtm/claude-skills", "stale_hours": {}}
+  ],
+  "sites": [
+    "https://my-charchat.pages.dev/",
+    "https://signal-scoreboard-wjdtks255-lgtm.vercel.app/",
+    "https://novel-library-azure.vercel.app/"
+  ],
+  "pr_wait_hours": 24
+}

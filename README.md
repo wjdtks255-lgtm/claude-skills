@@ -9,6 +9,7 @@ My Claude skills, kept in one place so every surface gets the same version.
 | [`coding`](skills/coding/SKILL.md) | Coding workflow: small plans, surgical changes, verify by running, git hygiene, review checklist. |
 | [`game-dev`](skills/game-dev/SKILL.md) | Playable web games. `templates/game-template.html` is a working single-file game skeleton (fixed-timestep loop, touch + keys, scenes, juice, audio, save); `scripts/playtest.js` plays it headless, fails on errors and saves screenshots. |
 | [`web-deploy`](skills/web-deploy/SKILL.md) | Deploy to Vercel or Cloudflare Pages (git-connected or CLI), keep secrets out of the bundle, then `scripts/smoke.js` checks the live site on desktop and phone. |
+| [`jarvis`](skills/jarvis/SKILL.md) | Operations assistant: daily check of bots, workflows and sites (`scripts/ops_check.py`, targets in `config.json`), fixes proposed as pull requests, a journal issue for memory, weekly review. Never trades or moves money; every change needs a merge. |
 | [`skill-curator`](skills/skill-curator/SKILL.md) | Keeps the set lean and learning: notes corrections and repeated work, and runs a weekly review that proposes changes as a pull request. Cap of 8 skills. |
 
 `claude/CLAUDE.md` holds the always-on rules; `install.sh` writes them into `~/.claude/CLAUDE.md` inside a managed block (your own lines there are kept).

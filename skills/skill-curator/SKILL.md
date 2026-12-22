@@ -8,7 +8,7 @@ description: "Keeps my skills lean and learning: records corrections and repeate
 The skills live in the public repo `wjdtks255-lgtm/claude-skills` (`skills/<name>/SKILL.md`, `claude/CLAUDE.md` for always-on rules). Cloud sessions install them from `main` at start.
 
 ## Core set (never remove; improve only)
-`token-saver`, `trading-research` (stocks, crypto, trading, signal scoring), `coding`, `game-dev`, `web-deploy`, `skill-curator`.
+`token-saver`, `trading-research` (stocks, crypto, trading, signal scoring), `coding`, `game-dev`, `web-deploy`, `jarvis`, `skill-curator`.
 **Cap: 8 skills total.** A new skill must replace or merge before the cap is crossed.
 
 ## Learning during normal work (light, no extra tokens)
